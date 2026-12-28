@@ -33,8 +33,8 @@ SITUATIONS = [
     "a negotiation with a partner",
 ]
 REPO_URL = "https://github.com/GianlucaBave/murmury"
-TYPES = "Documents (*.pdf *.xlsx *.xlsm *.ods *.docx *.pptx *.odt *.rtf *.html *.htm *.txt *.md *.csv *.tsv *.vtt *.srt *.ics)"
-SUFFIXES = {".pdf", ".xlsx", ".xlsm", ".ods", ".docx", ".pptx", ".odt", ".rtf", ".html", ".htm", ".txt", ".md", ".csv", ".tsv", ".vtt", ".srt", ".ics"}
+TYPES = "Documents (*.pdf *.xlsx *.xlsm *.ods *.docx *.pptx *.odt *.rtf *.html *.htm *.txt *.md *.csv *.tsv *.vtt *.srt *.ics *.eml)"
+SUFFIXES = {".pdf", ".xlsx", ".xlsm", ".ods", ".docx", ".pptx", ".odt", ".rtf", ".html", ".htm", ".txt", ".md", ".csv", ".tsv", ".vtt", ".srt", ".ics", ".eml"}
 
 # Apple's type scale (13 pt body, 11-12 pt secondary), native controls, one accent (green); colours from theme.py.
 STYLE = """
