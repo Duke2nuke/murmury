@@ -20,10 +20,17 @@ Organization.
 - **Model:** the AI service, the connection and the answer model, on their own page.
 - **[Organization](managed-settings.md):** what IT fixed, where it came from, and any error. Read-only.
 
+**Each call picks its own sources.** A call gets its own folders, documents and searches, and mail from the
+people and the period you choose. See [Sources](sources.md).
+
 **Other apps follow the call.** Murmury is an MCP server for apps on the same computer, such as Claude Code,
 Cursor or n8n. They can read the questions and answers, and, if you allow it, the transcript, add material and
 ask Murmury questions. Off by default; you allow each app. One line in the call window shows who is reading. See
 [Other apps follow the call](mcp-server.md).
+
+**Lively calls.** When people talk without long breaks, each question now gets its own card, and the answer already
+on screen stays. A question split by a pause is still answered whole. Before, a lively call could end up as one
+endless question on one card.
 
 **Managed settings, the way IT deploys policy.** A macOS configuration profile for `dev.murmury.app`, or the
 registry value `HKLM\SOFTWARE\Policies\Murmury\Settings` set by Group Policy or Intune. On Windows the file moves

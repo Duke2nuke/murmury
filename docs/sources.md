@@ -6,8 +6,9 @@ description: Bring documents from Notion, SharePoint, a wiki or a shared folder 
 # Sources
 
 Sources are your company's tools, connected through the [Model Context Protocol](https://modelcontextprotocol.io)
-(MCP), the open standard many apps use to give AI assistants context. Before a call starts, Murmury reads what
-each source offers and adds it to the call material, next to the documents you dropped.
+(MCP), the open standard many apps use to give AI assistants context. You connect a source once, on the
+Sources page. Then each call picks what it needs from it, such as the client's folder on SharePoint, the mail with
+the client or a contract, and Murmury reads that when the call starts, next to the documents you dropped.
 
 ## The rules every source follows
 
@@ -55,9 +56,41 @@ Murmury a client ID. See [Sign-in options](mcp-json.md#oauth).
 
 ### Choose what to look up
 
-Some servers search rather than list documents. For those, Murmury asks what to look up before each call, such
-as "Acme renewal" or "pricing 2027", and calls the server's read-only search tool with those words. Use
-**Choose lookup** or **Change lookup** on the server's row.
+Some servers search rather than list documents. For those, Murmury asks what to look up, such as "Acme
+renewal" or "pricing 2027", and calls the server's read-only search tool with those words. Use **Choose lookup**
+or **Change lookup** on the server's row. This is what a new call starts with; each call can change it.
+
+## Pick what each call needs
+
+> **Next release:** Picking sources in each call is in the source code on GitHub and comes with the next
+> version of the app. In Murmury 0.2, every call reads every source.
+
+A call with a client needs that client's material, not the whole company's. In the call form, under **From your
+sources**, every connected source has a row with what the call uses from it, and **Choose**:
+
+- **Folders and documents.** Murmury lists what the source has, as folders. Tick a folder to link it: the call
+  reads the folder as it is when the call starts, so documents added to it later are read too. Or tick single
+  documents. The filter box finds a folder or a document by name.
+- **Searches.** When the source can search, such as a mailbox, a chat app or a wiki, add the words to search for:
+  the client's name, an email address, a chat's name. Each search runs when the call starts, and what it finds is
+  read.
+
+- **Mail.** For a mailbox, **Choose** asks whose mail and from when instead of a bare search: **From** takes
+  addresses or whole domains (`anna@example.com, example.com`), **Who wrote recently** lists the people who wrote to
+  you most in the last 3 months to tick, **Since** sets the period (counted back from the day of the call), and
+  words are optional. Murmury never reads the whole mailbox: a mail search needs people or words. It knows
+  Google's Gmail server (each thread found is then read in full), Microsoft's Work IQ server (`/me/messages`
+  with a search) and other mail servers whose read-only search describes itself as mail.
+
+The choice is saved with the call, so the next call with the same client starts with it. **✕** on a row stops
+using that source in this call. A source the call does not use is not contacted at all.
+
+A new call starts with what the source's settings name for every call (`resources` and `tools` in
+[mcp.json](mcp-json.md), or in your organization's settings), and nothing else. A call saved before this release
+keeps reading everything its sources list, until you change it.
+
+For a folder on your computer or a network share, you don't need a source: use **+ Folder** next to the
+documents (see [Documents](documents.md#folders)).
 
 ### Remove a server
 
@@ -67,7 +100,8 @@ cannot be removed.
 ## Servers set by your organization
 
 IT can list the servers for everyone with `mcp_servers` in the [managed settings](managed-settings.md). They show
-on the Sources page with "set by your organization". When the managed settings are locked, people cannot add
+on the Sources page with "set by your organization", and in every call form, where each person picks what that
+call needs, within their own access. When the managed settings are locked, people cannot add
 their own servers, and their own `mcp.json` is ignored.
 
 ## Which servers to use
@@ -84,3 +118,55 @@ choices:
 | An internal wiki or knowledge base | Its MCP server, or one your developers build with an MCP SDK |
 
 The [mcp.json reference](mcp-json.md) has every option and complete examples.
+
+## Use a SQLite price list
+
+Murmury can read a local SQLite file without an MCP server. It opens the database read-only and runs your
+query once, before the call. The result is a snapshot. If a price changes during the call, start a new call
+to pick up the change.
+
+### Try a small shop database
+
+In a new database called `shop.db` in your home folder, run this SQL with a SQLite editor and save the changes.
+With the SQLite command line, open a terminal in your home folder, run `sqlite3 shop.db`, paste the SQL and
+enter `.quit` on its own line.
+
+```sql
+CREATE TABLE prices (item TEXT, price_usd INTEGER);
+INSERT INTO prices VALUES ('Desk lamp', 29), ('Notebook', 4);
+```
+
+Create `sqlite.json` next to [`mcp.json`](mcp-json.md). Create the folder if needed.
+
+| System | File |
+|---|---|
+| Windows | `%APPDATA%\Murmury\sqlite.json` |
+| macOS | `~/Library/Application Support/Murmury/sqlite.json` |
+| Linux | `~/.config/murmury/sqlite.json` or `$XDG_CONFIG_HOME/murmury/sqlite.json` if set |
+
+If you set `MURMURY_MCP_CONFIG`, use the folder containing the file it points to.
+
+```json
+[
+  {
+    "label": "Shop prices",
+    "path": "~/shop.db",
+    "query": "SELECT item, price_usd FROM prices ORDER BY item"
+  }
+]
+```
+
+Save this list in `sqlite.json`. Each entry gives the source a name (`label`), points to a database file
+(`path`) and selects the rows and columns to include in the call (`query`). The `~` stands for your home
+folder. For a different location on Windows, you can use forward slashes, for example `C:/Data/shop.db`.
+
+Turn on sources in **Answer style**, choose **Start Listening** and ask “How much is the desk lamp in US
+dollars?” Look for **$29** with **Shop prices** as the source.
+
+### Limits and managed settings
+
+Murmury keeps the first 200 rows and warns if there are more. It shortens text longer than 500 characters
+per cell. Use `WHERE` to select the products you need and `ORDER BY` to put the most useful rows first.
+
+If IT locks the [managed settings](managed-settings.md) and sets `mcp_servers`, Murmury ignores
+`sqlite.json` and registers no SQLite sources.
